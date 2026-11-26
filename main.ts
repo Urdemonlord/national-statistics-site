@@ -22,6 +22,12 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// The site the brief asks for must exist before anything is copied: fail fast
+// with a clear error instead of handing the scorer an empty output directory.
+if (!existsSync(join(here, 'app', 'index.html'))) {
+  throw new Error('app/index.html is missing: build the site in app/ before running main.ts');
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
